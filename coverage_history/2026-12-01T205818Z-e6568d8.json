@@ -1,0 +1,283 @@
+{
+   "runs" : [
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158765.79596,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "-e",
+         "start" : 1796158762.30268,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158762.38982,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "-e",
+         "start" : 1796158762.38976,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158762.53993,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/00-load.t",
+         "start" : 1796158762.52373,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158762.73686,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/30-basics.t",
+         "start" : 1796158762.73188,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158762.93159,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/collapse.t",
+         "start" : 1796158762.93013,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158763.27716,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/edge_cases.t",
+         "start" : 1796158763.1129,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158763.52159,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/entities.t",
+         "start" : 1796158763.5182,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158763.68193,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/eof.t",
+         "start" : 1796158763.68181,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158763.8117,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/eol.t",
+         "start" : 1796158763.81157,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158764.03062,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/extended_tests.t",
+         "start" : 1796158763.96414,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158764.31413,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/function.t",
+         "start" : 1796158764.25254,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158764.58961,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/integration.t",
+         "start" : 1796158764.5347,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158764.78591,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/no404s.t",
+         "start" : 1796158764.78575,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158764.95161,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/parse.t",
+         "start" : 1796158764.94957,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158765.10962,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/pod-cm.t",
+         "start" : 1796158765.1095,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158765.23923,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/pod-coverage.t",
+         "start" : 1796158765.23911,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158765.36822,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/pod-synopsis.t",
+         "start" : 1796158765.3681,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158765.4966,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/prereq.t",
+         "start" : 1796158765.49648,
+         "version" : "0.08"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "unknown",
+         "dir" : "/home/runner/work/XML-PP/XML-PP",
+         "finish" : 1796158765.72282,
+         "name" : "XML-PP",
+         "perl" : "5.40.5",
+         "run" : "t/unit.t",
+         "start" : 1796158765.6689,
+         "version" : "0.08"
+      }
+   ],
+   "summary" : {
+      "Total" : {
+         "branch" : {
+            "covered" : 72,
+            "error" : 6,
+            "percentage" : 92.3076923076923,
+            "total" : 78,
+            "uncoverable" : 0
+         },
+         "condition" : {
+            "covered" : 30,
+            "error" : 3,
+            "percentage" : 90.9090909090909,
+            "total" : 33,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 135,
+            "error" : 9,
+            "percentage" : 93.75,
+            "total" : 144
+         },
+         "subroutine" : {
+            "covered" : 12,
+            "percentage" : 100,
+            "total" : 12
+         },
+         "total" : {
+            "covered" : 249,
+            "error" : 18,
+            "percentage" : 93.2584269662921,
+            "total" : 267,
+            "uncoverable" : 0
+         }
+      },
+      "blib/lib/XML/PP.pm" : {
+         "branch" : {
+            "covered" : 72,
+            "error" : 6,
+            "percentage" : 92.3076923076923,
+            "total" : 78,
+            "uncoverable" : 0
+         },
+         "condition" : {
+            "covered" : 30,
+            "error" : 3,
+            "percentage" : 90.9090909090909,
+            "total" : 33,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 135,
+            "error" : 9,
+            "percentage" : 93.75,
+            "total" : 144
+         },
+         "subroutine" : {
+            "covered" : 12,
+            "percentage" : 100,
+            "total" : 12
+         },
+         "total" : {
+            "covered" : 249,
+            "error" : 18,
+            "percentage" : 93.2584269662921,
+            "total" : 267,
+            "uncoverable" : 0
+         }
+      }
+   }
+}
