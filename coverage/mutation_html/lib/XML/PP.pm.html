@@ -1,0 +1,1006 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>File: lib/XML/PP.pm</title>
+<style>
+
+/* --------------------------------------------------
+   CSS Variables (Light Mode Default)
+-------------------------------------------------- */
+
+:root {
+    --bg: #ffffff;
+    --text: #000000;
+    --table-header: #333;
+    --table-header-text: #ffffff;
+
+    --survived-1: #f8d7da;
+    --survived-2: #f5b7b1;
+    --survived-3: #ec7063;
+
+    --killed: #d4edda;
+    --border: #cccccc;
+}
+
+/* --------------------------------------------------
+   Dark Mode Overrides
+-------------------------------------------------- */
+
+html[data-theme='dark'] {
+    --bg: #1e1e1e;
+    --text: #dddddd;
+    --table-header: #222;
+    --table-header-text: #ffffff;
+
+    --survived-1: #5c2b2e;
+    --survived-2: #7b2c2f;
+    --survived-3: #a93226;
+
+    --killed: #1e4620;
+    --border: #555;
+}
+
+/* --------------------------------------------------
+   Global Styles
+-------------------------------------------------- */
+
+body {
+	font-family: sans-serif;
+	background: var(--bg);
+	color: var(--text);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    background: var(--table-header);
+    color: var(--table-header-text);
+}
+
+.survived-1 { background-color: var(--survived-1); }
+.survived-2 { background-color: var(--survived-2); }
+.survived-3 { background-color: var(--survived-3); }
+
+.killed { background-color: var(--killed); }
+
+.legend {
+    border: 1px solid #ccc;
+    background: #fafafa;
+    padding: 10px;
+    margin: 15px 0;
+    font-size: 0.9em;
+}
+
+.legend pre {
+    background: #f4f4f4;
+    padding: 5px;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: 0 6px 0 20px;
+    vertical-align: middle;
+    border: 1px solid var(--border);
+}
+
+/* White box for non-mutated lines */
+.legend-box.none {
+	background-color: var(--bg);
+}
+
+/* --------------------------------------------------
+   Suggested Test Box Styling
+   Theme-aware and readable in light & dark modes
+-------------------------------------------------- */
+
+.suggested-test {
+    margin-top: 6px;
+    margin-bottom: 12px;
+
+    /* Use theme variables instead of hardcoded colors */
+    background: var(--bg);
+    color: var(--text);
+
+    padding: 8px;
+    border-radius: 4px;
+
+    /* Subtle border for visual separation */
+    border: 1px solid var(--border);
+}
+
+/* Label styling */
+.suggest-label {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+/* Ensure the test code block inherits readable colors */
+.suggested-test pre {
+    background: transparent;   /* Prevent nested dark blocks */
+    color: inherit;            /* Match theme text color */
+    margin: 0;
+    font-family: monospace;
+}
+
+pre { line-height: 1.4; }
+
+pre > details {
+    margin: 0.2em 0;
+}
+
+pre > details:first-child {
+    margin-top: 0;
+}
+
+pre > details:last-child {
+    margin-bottom: 0;
+}
+
+pre details,
+pre summary,
+pre ul,
+pre li {
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+}
+
+.nav { margin-bottom: 1em; }
+
+.toggle {
+    float: right;
+    cursor: pointer;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+/* Tooltip container */
+.tooltip {
+	position: relative;
+	cursor: help;
+}
+
+/* Tooltip bubble */
+.tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    background: var(--table-header);
+    color: var(--table-header-text);
+    padding: 6px 10px;
+    white-space: normal;
+    max-width: 300px;
+    min-width: 30ch;
+    font-size: 12px;
+    border-radius: 6px;
+    z-index: 1000;
+    margin-left: 10ch;   /* move tooltip ~10 characters to the right */
+}
+
+.mutant-details {
+	margin-left: 2em;
+	font-size: 0.9em;
+}
+
+/* Indent the list of mutations that displays when expanding by 8 characters */
+pre details.mutant-details ul {
+	padding-left: 8ch;
+	margin: 0.2em 0;
+}
+
+.mutant-details summary {
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.lcsaj-dot {
+    color: #5555ff;
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+.lcsaj-dot-uncovered {
+    color: #cc4444;
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+.lcsaj-tip {
+	position: relative;
+	display: inline-block;
+}
+
+.lcsaj-tip .lcsaj-tip-text {
+	visibility: hidden;
+	background-color: #333;
+	color: #fff;
+	padding: 4px 8px;
+	border-radius: 4px;
+	font-size: 11px;
+	white-space: nowrap;
+	position: fixed;
+	z-index: 9999;
+	pointer-events: none;
+}
+
+.lcsaj-tip:hover .lcsaj-tip-text {
+	visibility: visible;
+}
+
+.cpd-dot {
+    color: #cc8800;
+    font-size: 10px;
+    margin-right: 3px;
+    cursor: help;
+    text-decoration: none;
+}
+a.cpd-dot { cursor: pointer; }
+a.cpd-dot:hover { color: #ff8800; }
+
+.cpd-tip {
+    position: relative;
+    display: inline-block;
+}
+
+.cpd-tip .cpd-tip-text {
+    visibility: hidden;
+    background-color: #333;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.cpd-tip:hover .cpd-tip-text {
+    visibility: visible;
+}
+
+/* CPD drill-down page styles */
+.dup-line { background-color: #fff3cd; display: block; }
+.dup-line:hover { background-color: #ffe082; }
+.intra-dot { color: #9944cc; margin-right: 4px; cursor: help; text-decoration: none; }
+a.intra-dot { cursor: pointer; }
+a.intra-dot:hover { color: #7700bb; }
+.cpd-legend {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    display: inline-block;
+    padding: 6px 10px;
+    margin-bottom: 1em;
+    font-size: 0.9em;
+}
+
+</style>
+</head>
+<body>
+<button class="toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
+<h1>lib/XML/PP.pm</h1>
+<div class="nav"><a href="../../../index.html">Index</a>
+</div><div class='summary'>
+<strong>Structural Coverage (Approximate)</strong><p>
+TER1 (Statement): 93.75%<br>
+TER2 (Branch): 92.31%<br>
+TER3 (LCSAJ): 100.0% (15/15)<br>
+Approximate LCSAJ segments: 79<br>
+</div>
+
+    <div class="legend">
+        <h3>LCSAJ Legend</h3>
+
+        <p>
+        <span class="lcsaj-dot">●</span>
+        <b>Covered</b> — this LCSAJ path was executed during testing.
+        </p>
+
+        <p>
+        <span class="lcsaj-dot-uncovered">●</span>
+        <b>Not covered</b> — this LCSAJ path was never executed. These are the paths to focus on.
+        </p>
+
+        <p>
+        Multiple dots on a line indicate that multiple control-flow paths begin at that line.
+        Hovering over any dot shows:
+        </p>
+
+        <pre>
+        start → end → jump
+        </pre>
+
+        <ul>
+        <li><b>start</b> – first line of the linear sequence</li>
+        <li><b>end</b> – last line before control flow changes</li>
+        <li><b>jump</b> – line execution jumps to next</li>
+        </ul>
+
+        <p>
+        Uncovered paths show <b>[NOT COVERED]</b> in the tooltip.
+	</p>
+    </div>
+
+		<div class="legend">
+			<h3>Mutant Testing Legend</h3>
+			<span class="legend-box survived-1"></span> Survived (tests missed this)
+			<span class="legend-box killed"></span> Killed (tests detected this)
+			<span class="legend-box none"></span> No mutation
+		</div>
+	<pre>
+<span class="">    1: package XML::PP;
+</span><span class="">    2: 
+</span><span class="">    3: # TODO: let callers tell a failed parse from a good one without strict mode.
+</span><span class="">    4: # In the default mode _handle_error() only prints &quot;Warning: ... XML Parsing
+</span><span class="">    5: # Error&quot; to STDERR (or carps with warn_on_error), and parse() returns {} for
+</span><span class="">    6: # empty input, which is true.  Config::Abstraction therefore cannot decide
+</span><span class="">    7: # whether XML::PP read a file, nor report why not, short of making every
+</span><span class="">    8: # caller use strict =&gt; 1 and wrap the call in eval.  Consider returning undef
+</span><span class="">    9: # from parse() on failure and empty input, and keeping the last message for a
+</span><span class="">   10: # last_error() accessor.
+</span><span class="">   11: 
+</span><span class="">   12: use strict;
+</span><span class="">   13: use warnings;
+</span><span class="">   14: 
+</span><span class="">   15: use Carp qw(carp croak);
+</span><span class="">   16: use Params::Get 0.13;
+</span><span class="">   17: use Scalar::Util;
+</span><span class="">   18: use Return::Set;
+</span><span class="">   19: 
+</span><span class="">   20: =head1 NAME
+</span><span class="">   21: 
+</span><span class="">   22: XML::PP - A simple XML parser
+</span><span class="">   23: 
+</span><span class="">   24: =head1 VERSION
+</span><span class="">   25: 
+</span><span class="">   26: Version 0.08
+</span><span class="">   27: 
+</span><span class="">   28: =cut
+</span><span class="">   29: 
+</span><span class="">   30: our $VERSION = &#39;0.08&#39;;
+</span><span class="">   31: 
+</span><span class="">   32: =head1 SYNOPSIS
+</span><span class="">   33: 
+</span><span class="">   34:   use XML::PP;
+</span><span class="">   35: 
+</span><span class="">   36:   my $parser = XML::PP-&gt;new();
+</span><span class="">   37:   my $xml = &#39;&lt;note id=&quot;1&quot;&gt;&lt;to priority=&quot;high&quot;&gt;Tove&lt;/to&gt;&lt;from&gt;Jani&lt;/from&gt;&lt;heading&gt;Reminder&lt;/heading&gt;&lt;body importance=&quot;high&quot;&gt;Don\&#39;t forget me this weekend!&lt;/body&gt;&lt;/note&gt;&#39;;
+</span><span class="">   38:   my $tree = $parser-&gt;parse($xml);
+</span><span class="">   39: 
+</span><span class="">   40:   print $tree-&gt;{name};	# &#39;note&#39;
+</span><span class="">   41:   print $tree-&gt;{children}[0]-&gt;{name};	# &#39;to&#39;
+</span><span class="">   42: 
+</span><span class="">   43: =head1 DESCRIPTION
+</span><span class="">   44: 
+</span><span class="">   45: You almost certainly do not need this module.
+</span><span class="">   46: For most tasks,
+</span><span class="">   47: use L&lt;XML::Simple&gt; or L&lt;XML::LibXML&gt;.
+</span><span class="">   48: C&lt;XML::PP&gt; exists only for the most lightweight scenarios where you can&#39;t get one of the above modules to install,
+</span><span class="">   49: for example,
+</span><span class="">   50: CI/CD machines running Windows that get stuck with L&lt;https://stackoverflow.com/questions/11468141/cant-load-c-strawberry-perl-site-lib-auto-xml-libxml-libxml-dll-for-module-x&gt;.
+</span><span class="">   51: 
+</span><span class="">   52: C&lt;XML::PP&gt; is a simple, lightweight XML parser written in pure Perl.
+</span><span class="">   53: It does not rely on external libraries like C&lt;XML::LibXML&gt; and is suitable for small XML parsing tasks.
+</span><span class="">   54: This module supports basic XML document parsing, including namespace handling, attributes, and text nodes.
+</span><span class="">   55: 
+</span><span class="">   56: =head1 METHODS
+</span><span class="">   57: 
+</span><span class="">   58: =head2 new
+</span><span class="">   59: 
+</span><span class="">   60:   my $parser = XML::PP-&gt;new();
+</span><span class="">   61:   my $parser = XML::PP-&gt;new(strict =&gt; 1);
+</span><span class="">   62:   my $parser = XML::PP-&gt;new(warn_on_error =&gt; 1);
+</span><span class="">   63: 
+</span><span class="">   64: Creates a new C&lt;XML::PP&gt; object.
+</span><span class="">   65: It can take several optional arguments:
+</span><span class="">   66: 
+</span><span class="">   67: =over 4
+</span><span class="">   68: 
+</span><span class="">   69: =item * C&lt;strict&gt; - If set to true, the parser dies when it encounters unknown entities or unescaped ampersands.
+</span><span class="">   70: 
+</span><span class="">   71: =item * C&lt;warn_on_error&gt; - If true, the parser emits warnings for unknown or malformed XML entities. This is enabled automatically if C&lt;strict&gt; is enabled.
+</span><span class="">   72: 
+</span><span class="">   73: =item * C&lt;logger&gt;
+</span><span class="">   74: 
+</span><span class="">   75: Used for warnings and traces.
+</span><span class="">   76: It can be an object that understands warn() and trace() messages,
+</span><span class="">   77: such as a L&lt;Log::Log4perl&gt; or L&lt;Log::Any&gt; object,
+</span><span class="">   78: a reference to code,
+</span><span class="">   79: a reference to an array,
+</span><span class="">   80: or a filename.
+</span><span class="">   81: 
+</span><span class="">   82: =back
+</span><span class="">   83: 
+</span><span class="">   84: =cut
+</span><span class="">   85: 
+</span><span class="">   86: # Constructor for creating a new XML::PP object
+</span><span class="">   87: sub new
+</span><span class="">   88: {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">89 → 93 → 97</span></span>   89: 	my $class = shift;
+</span><span class="">   90: 	my $params = Params::Get::get_params(undef, @_) || {};
+</span><span class="">   91: 
+</span><span class="">   92: 	# strict implies warn_on_error
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   93: 	if($params-&gt;{strict}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">   94: 		$params-&gt;{warn_on_error} = 1;
+</span><span class="">   95: 	}
+</span><span class="">   96: 
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">97 → 99 → 112</span></span>   97: 	my $self = bless { %{$params} }, $class;
+</span><span class="">   98: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   99: 	if(my $logger = $self-&gt;{&#39;logger&#39;}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  100: 		if(!Scalar::Util::blessed($logger)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  101: 			# Don&#39;t &quot;use&quot; at the top, because of circular dependancy:
+</span><span class="">  102: 			#	Log::Abstraction-&gt;Config::Abstraction-&gt;XML::PP
+</span><span class="">  103: 			eval { require Log::Abstraction };
+</span><span class="survived-1 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch.">  104: 			if($@) {
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 1, Killed: 0, Survived: 1)</summary>
+					<ul>
+				<li><b>COND_INV_104_4: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
+</li></ul></details>
+<span class="">  105: 				croak $@;
+</span><span class="">  106: 			}
+</span><span class="">  107: 			Log::Abstraction-&gt;import();
+</span><span class="">  108: 			$self-&gt;{&#39;logger&#39;} = Log::Abstraction-&gt;new($logger);
+</span><span class="">  109: 		}
+</span><span class="">  110: 	}
+</span><span class="">  111: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  112: 	return $self;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  113: }
+</span><span class="">  114: 
+</span><span class="">  115: =head2 parse
+</span><span class="">  116: 
+</span><span class="">  117:   my $tree = $parser-&gt;parse($xml_string);
+</span><span class="">  118: 
+</span><span class="">  119: Parses the XML string and returns a tree structure representing the XML content.
+</span><span class="">  120: The returned structure is a hash reference with the following fields:
+</span><span class="">  121: 
+</span><span class="">  122: =over 4
+</span><span class="">  123: 
+</span><span class="">  124: =item * C&lt;name&gt; - The tag name of the node.
+</span><span class="">  125: 
+</span><span class="">  126: =item * C&lt;ns&gt; - The namespace prefix (if any).
+</span><span class="">  127: 
+</span><span class="">  128: =item * C&lt;ns_uri&gt; - The namespace URI (if any).
+</span><span class="">  129: 
+</span><span class="">  130: =item * C&lt;attributes&gt; - A hash reference of attributes.
+</span><span class="">  131: 
+</span><span class="">  132: =item * C&lt;children&gt; - An array reference of child nodes (either text nodes or further elements).
+</span><span class="">  133: 
+</span><span class="">  134: =back
+</span><span class="">  135: 
+</span><span class="">  136: =cut
+</span><span class="">  137: 
+</span><span class="">  138: # Parse the given XML string and return the root node
+</span><span class="">  139: sub parse
+</span><span class="">  140: {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">141 → 145 → 151</span></span>  141: 	my $self = shift;
+</span><span class="">  142: 	my $params = Params::Get::get_params(&#39;xml&#39;, \@_);
+</span><span class="">  143: 	my $xml_string = $params-&gt;{&#39;xml&#39;};
+</span><span class="">  144: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  145: 	if(ref($xml_string) eq &#39;SCALAR&#39;) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  146: 		$xml_string = ${$xml_string};
+</span><span class="">  147: 	}
+</span><span class="">  148: 	# Check if the XML string is empty
+</span><span class="">  149: 	# if (!$xml_string || $xml_string !~ /&lt;\?xml/) {
+</span><span class="">  150: 		# $self-&gt;_handle_error(&quot;Invalid or empty XML document provided&quot;);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">151 → 151 → 156</span></span>  151: 	if (!$xml_string) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  152: 		# $self-&gt;_handle_error(&quot;Empty XML document provided&quot;);
+</span><span class="">  153: 		return {};
+</span><span class="">  154: 	}
+</span><span class="">  155: 
+</span><span class="">  156: 	$xml_string =~ s/&lt;!--.*?--&gt;//sg;	# Ignore comments
+</span><span class="">  157: 	# .*? is lazy; avoids over-consuming if multiple ?&gt; sequences exist on the line
+</span><span class="">  158: 	$xml_string =~ s/&lt;\?xml.*?\?&gt;//;	# Ignore the XML declaration header
+</span><span class="">  159: 
+</span><span class="">  160: 	$xml_string =~ s/&lt;!--.*?--&gt;//sg;	# Strip comments
+</span><span class="">  161: 	$xml_string =~ s/&lt;\?xml.*?\?&gt;//;	# Strip XML declaration
+</span><span class="">  162: 	$xml_string =~ s/^\s+|\s+$//g;		# Trim surrounding whitespace
+</span><span class="">  163: 
+</span><span class="">  164: 	# Re-check after preprocessing: comments/declaration/whitespace may have consumed everything
+</span><span class="">  165: 	return {} unless length($xml_string);
+</span><span class="">  166: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  167: 	return $self-&gt;_parse_node(\$xml_string, {});
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  168: }
+</span><span class="">  169: 
+</span><span class="">  170: =head2 collapse_structure
+</span><span class="">  171: 
+</span><span class="">  172: Collapses a parsed XML tree into a simplified nested hash,
+</span><span class="">  173: similar in spirit to L&lt;XML::Simple&gt;.
+</span><span class="">  174: It is designed to be called on the output of C&lt;parse()&gt;,
+</span><span class="">  175: and the two methods compose cleanly as a pipeline.
+</span><span class="">  176: 
+</span><span class="">  177: =head3 Purpose
+</span><span class="">  178: 
+</span><span class="">  179: Transforms the verbose node-and-children structure produced by C&lt;parse()&gt;
+</span><span class="">  180: into a compact hash that is easier to address with ordinary Perl hash
+</span><span class="">  181: syntax.
+</span><span class="">  182: Each element&#39;s tag name becomes a hash key and its text content becomes
+</span><span class="">  183: the corresponding value.
+</span><span class="">  184: Nested elements are recursed into rather than flattened.
+</span><span class="">  185: 
+</span><span class="">  186: =head3 Arguments
+</span><span class="">  187: 
+</span><span class="">  188: =over 4
+</span><span class="">  189: 
+</span><span class="">  190: =item * C&lt;$node&gt; (required)
+</span><span class="">  191: 
+</span><span class="">  192: A hash reference representing a parsed XML node,
+</span><span class="">  193: as returned by C&lt;parse()&gt;.
+</span><span class="">  194: Must contain a defined C&lt;name&gt; key and a C&lt;children&gt; array reference.
+</span><span class="">  195: Returns an empty hash reference immediately if any of the following are
+</span><span class="">  196: true: C&lt;$node&gt; is not a hash reference; C&lt;$node&gt; has no defined C&lt;name&gt;
+</span><span class="">  197: key; C&lt;$node&gt; has no C&lt;children&gt; key.
+</span><span class="">  198: 
+</span><span class="">  199: =back
+</span><span class="">  200: 
+</span><span class="">  201: =head3 Returns
+</span><span class="">  202: 
+</span><span class="">  203: A hash reference whose single top-level key is the element&#39;s tag name.
+</span><span class="">  204: Its value is a hash of collapsed children where each child&#39;s tag name maps
+</span><span class="">  205: to its text content or to a recursively collapsed sub-hash.
+</span><span class="">  206: 
+</span><span class="">  207: If two or more children share the same tag name their values are collected
+</span><span class="">  208: into an array reference in document order rather than overwriting each other.
+</span><span class="">  209: 
+</span><span class="">  210: Children whose text content is undefined or the empty string are silently
+</span><span class="">  211: omitted.
+</span><span class="">  212: Children with no tag name (bare text nodes) are silently skipped.
+</span><span class="">  213: Attributes of child elements are not included in the collapsed output; use
+</span><span class="">  214: the raw tree from C&lt;parse()&gt; if attribute values are needed.
+</span><span class="">  215: 
+</span><span class="">  216: =head3 Example
+</span><span class="">  217: 
+</span><span class="">  218:   use XML::PP;
+</span><span class="">  219: 
+</span><span class="">  220:   my $parser = XML::PP-&gt;new();
+</span><span class="">  221:   my $xml    = &#39;&lt;note id=&quot;1&quot;&gt;&#39;
+</span><span class="">  222:              .   &#39;&lt;to&gt;Tove&lt;/to&gt;&#39;
+</span><span class="">  223:              .   &#39;&lt;from&gt;Jani&lt;/from&gt;&#39;
+</span><span class="">  224:              .   &#39;&lt;heading&gt;Reminder&lt;/heading&gt;&#39;
+</span><span class="">  225:              .   &#39;&lt;body&gt;Don\&#39;t forget me this weekend!&lt;/body&gt;&#39;
+</span><span class="">  226:              . &#39;&lt;/note&gt;&#39;;
+</span><span class="">  227: 
+</span><span class="">  228:   my $tree   = $parser-&gt;parse($xml);
+</span><span class="">  229:   my $result = $parser-&gt;collapse_structure($tree);
+</span><span class="">  230: 
+</span><span class="">  231:   # $result = {
+</span><span class="">  232:   #     note =&gt; {
+</span><span class="">  233:   #         to      =&gt; &#39;Tove&#39;,
+</span><span class="">  234:   #         from    =&gt; &#39;Jani&#39;,
+</span><span class="">  235:   #         heading =&gt; &#39;Reminder&#39;,
+</span><span class="">  236:   #         body    =&gt; &quot;Don&#39;t forget me this weekend!&quot;,
+</span><span class="">  237:   #     }
+</span><span class="">  238:   # }
+</span><span class="">  239: 
+</span><span class="">  240:   print $result-&gt;{note}{to};       # Tove
+</span><span class="">  241:   print $result-&gt;{note}{heading};  # Reminder
+</span><span class="">  242: 
+</span><span class="">  243:   # Repeated child elements become an array reference:
+</span><span class="">  244:   my $list   = $parser-&gt;parse(&#39;&lt;list&gt;&lt;item&gt;a&lt;/item&gt;&lt;item&gt;b&lt;/item&gt;&lt;/list&gt;&#39;);
+</span><span class="">  245:   my $flat   = $parser-&gt;collapse_structure($list);
+</span><span class="">  246:   print $flat-&gt;{list}{item}[0];    # a
+</span><span class="">  247:   print $flat-&gt;{list}{item}[1];    # b
+</span><span class="">  248: 
+</span><span class="">  249: =head3 API specification
+</span><span class="">  250: 
+</span><span class="">  251: =head4 Input
+</span><span class="">  252: 
+</span><span class="">  253:   {
+</span><span class="">  254:       node =&gt; {
+</span><span class="">  255:           type      =&gt; HASHREF,
+</span><span class="">  256:           required  =&gt; 1,
+</span><span class="">  257:           callbacks =&gt; {
+</span><span class="">  258:               &#39;has defined name key&#39; =&gt; sub {
+</span><span class="">  259:                   ref $_[0] eq &#39;HASH&#39; &amp;&amp; defined $_[0]-&gt;{name}
+</span><span class="">  260:               },
+</span><span class="">  261:               &#39;has children key&#39; =&gt; sub {
+</span><span class="">  262:                   ref $_[0] eq &#39;HASH&#39; &amp;&amp; exists $_[0]-&gt;{children}
+</span><span class="">  263:               },
+</span><span class="">  264:           },
+</span><span class="">  265:       },
+</span><span class="">  266:   }
+</span><span class="">  267: 
+</span><span class="">  268: =head4 Output
+</span><span class="">  269: 
+</span><span class="">  270:   {
+</span><span class="">  271:       type =&gt; HASHREF,
+</span><span class="">  272:       min  =&gt; 1,
+</span><span class="">  273:   }
+</span><span class="">  274: 
+</span><span class="">  275: The returned hash reference always has exactly one top-level key (the root
+</span><span class="">  276: element&#39;s tag name) whose value is a plain hash reference of collapsed
+</span><span class="">  277: children.
+</span><span class="">  278: An empty hash reference C&lt;{}&gt; is returned when the input fails the guard
+</span><span class="">  279: conditions.
+</span><span class="">  280: 
+</span><span class="">  281: =cut
+</span><span class="">  282: 
+</span><span class="">  283: sub collapse_structure {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">284 → 293 → 322</span></span>  284: 	my ($self, $node) = @_;
+</span><span class="">  285: 
+</span><span class="">  286: 	# Guard against missing name, missing children, or a non-hash-ref input;
+</span><span class="">  287: 	# children must be a reference (empty arrayref is still valid)
+</span><span class="">  288: 	return {} unless ref $node eq &#39;HASH&#39;
+</span><span class="">  289: 		&amp;&amp; defined $node-&gt;{name}
+</span><span class="">  290: 		&amp;&amp; $node-&gt;{children};
+</span><span class="">  291: 
+</span><span class="">  292: 	my %result;
+</span><span class="">  293: 	for my $child (@{ $node-&gt;{children} }) {
+</span><span class="">  294: 		# Skip any node that has no name (e.g. bare text nodes)
+</span><span class="">  295: 		my $name = $child-&gt;{name} or next;
+</span><span class="">  296: 		my $value;
+</span><span class="">  297: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  298: 		if($child-&gt;{children} &amp;&amp; @{ $child-&gt;{children} }) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  299: 			if(@{ $child-&gt;{children} } == 1 &amp;&amp; exists $child-&gt;{children}[0]{text}) {
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  300: 				# Single text child: map name =&gt; text directly
+</span><span class="">  301: 				$value = $child-&gt;{children}[0]{text};
+</span><span class="">  302: 			} else {
+</span><span class="">  303: 				# Multiple or non-text children: recurse and unwrap the result
+</span><span class="">  304: 				$value = $self-&gt;collapse_structure($child)-&gt;{$name};
+</span><span class="">  305: 			}
+</span><span class="">  306: 		}
+</span><span class="">  307: 
+</span><span class="">  308: 		# Skip children whose text is undefined or the empty string;
+</span><span class="">  309: 		# note: &quot;0&quot; is a valid value and must not be skipped
+</span><span class="">  310: 		next unless defined $value &amp;&amp; $value ne &#39;&#39;;
+</span><span class="">  311: 
+</span><span class="">  312: 		# Promote duplicate same-name siblings to an arrayref in document order
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  313: 		if(exists $result{$name}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  314: 			$result{$name} = [ $result{$name} ] unless ref $result{$name} eq &#39;ARRAY&#39;;
+</span><span class="">  315: 			push @{ $result{$name} }, $value;
+</span><span class="">  316: 		} else {
+</span><span class="">  317: 			$result{$name} = $value;
+</span><span class="">  318: 		}
+</span><span class="">  319: 	}
+</span><span class="">  320: 
+</span><span class="">  321: 	# Wrap the collapsed hash under the root element name
+</span><span class="">  322: 	return { $node-&gt;{name} =&gt; \%result };
+</span><span class="">  323: }
+</span><span class="">  324: 
+</span><span class="">  325: # _parse_node($xml_ref, $nsmap)
+</span><span class="">  326: #
+</span><span class="">  327: # Purpose:
+</span><span class="">  328: #   Recursively parses a single XML node from the front of the string
+</span><span class="">  329: #   referenced by $xml_ref, building and returning a tree of hash nodes.
+</span><span class="">  330: #
+</span><span class="">  331: # Entry criteria:
+</span><span class="">  332: #   $xml_ref  - scalar ref to the remaining unparsed XML string; consumed
+</span><span class="">  333: #               in-place as tags and text are matched and stripped
+</span><span class="">  334: #   $nsmap    - hash ref of namespace prefix =&gt; URI mappings inherited from
+</span><span class="">  335: #               the parent node; must not be undef (pass {} at the root)
+</span><span class="">  336: #
+</span><span class="">  337: # Exit status:
+</span><span class="">  338: #   Returns a hash ref representing the parsed node:
+</span><span class="">  339: #     {
+</span><span class="">  340: #       name       =&gt; $tag,        # local tag name (namespace prefix stripped)
+</span><span class="">  341: #       ns         =&gt; $prefix,     # namespace prefix, or undef if none
+</span><span class="">  342: #       ns_uri     =&gt; $uri,        # resolved namespace URI, or undef if none
+</span><span class="">  343: #       attributes =&gt; \%attrs,     # decoded attribute key/value pairs
+</span><span class="">  344: #       children   =&gt; \@children,  # text nodes ({ text =&gt; $str }) and child
+</span><span class="">  345: #                                  # element nodes (recursive _parse_node results)
+</span><span class="">  346: #     }
+</span><span class="">  347: #   Returns undef if the opening tag regex fails to match.
+</span><span class="">  348: #
+</span><span class="">  349: # Side effects:
+</span><span class="">  350: #   Modifies $$xml_ref in-place, consuming the matched node and its closing tag.
+</span><span class="">  351: #
+</span><span class="">  352: # Notes:
+</span><span class="">  353: #   Namespace declarations (xmlns:prefix=&quot;uri&quot;) are extracted from the attribute
+</span><span class="">  354: #   string and merged into a local copy of $nsmap for child nodes; they are not
+</span><span class="">  355: #   included in the returned attributes hash.
+</span><span class="">  356: #   Closing-tag namespace prefix is accepted without verifying it matches the
+</span><span class="">  357: #   opening prefix &acirc;&#128;&#148; intentional given the lightweight scope of this module.
+</span><span class="">  358: sub _parse_node {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">359 → 362 → 371</span></span>  359: 	my ($self, $xml_ref, $nsmap) = @_;
+</span><span class="">  360: 
+</span><span class="">  361: 	# Programmer error: xml_ref must always be a defined scalar ref
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  362: 	if(!defined($xml_ref)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  363: 		if($self-&gt;{&#39;logger&#39;}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  364: 			$self-&gt;{&#39;logger&#39;}-&gt;fatal(&#39;BUG: _parse_node, xml_ref not defined&#39;);
+</span><span class="">  365: 		}
+</span><span class="">  366: 		die &#39;BUG: _parse_node, xml_ref not defined&#39;;
+</span><span class="">  367: 	}
+</span><span class="">  368: 
+</span><span class="">  369: 	# Match the start of a tag; capture tag name, attribute string, and
+</span><span class="">  370: 	# any trailing slash that would indicate a self-closing tag
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">371 → 381 → 387</span></span>  371: 	$$xml_ref =~ s{^\s*&lt;([^\s/&gt;]+)([^&gt;]*)\s*(/?)&gt;}{}s or do {
+</span><span class="">  372: 		$self-&gt;_handle_error(&#39;Expected a valid XML tag, but none found at position: &#39;
+</span><span class="">  373: 			. (pos($$xml_ref) // 0));
+</span><span class="">  374: 		return;
+</span><span class="">  375: 	};
+</span><span class="">  376: 
+</span><span class="">  377: 	my ($raw_tag, $attr_string, $self_close) = ($1, $2 || &#39;&#39;, $3);
+</span><span class="">  378: 
+</span><span class="">  379: 	# The main regex&#39;s [^&gt;]* greedily consumes any trailing &#39;/&#39;, so $self_close
+</span><span class="">  380: 	# from capture group 3 is always empty; detect self-closing tags via attr_string
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  381: 	if($attr_string =~ s{/\s*$}{}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  382: 		$self_close = 1;
+</span><span class="">  383: 	}
+</span><span class="">  384: 
+</span><span class="">  385: 	# A self-closing tag is malformed if a redundant closing tag immediately follows;
+</span><span class="">  386: 	# e.g. &lt;br/&gt;&lt;/br&gt; is invalid XML
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">387 → 387 → 394</span></span>  387: 	if($self_close &amp;&amp; $$xml_ref =~ /^\s*&lt;\/(?:\w+:)?$raw_tag\s*&gt;/) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  388: 		$self-&gt;_handle_error(
+</span><span class="">  389: 			&quot;Malformed self-closing tag: redundant closing tag found for &lt;$raw_tag/&gt;&quot;);
+</span><span class="">  390: 		return;
+</span><span class="">  391: 	}
+</span><span class="">  392: 
+</span><span class="">  393: 	# Split the raw tag into optional namespace prefix and local name
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">394 → 402 → 409</span></span>  394: 	my ($ns, $tag) = $raw_tag =~ /^([^:]+):(.+)$/
+</span><span class="">  395: 		? ($1, $2)
+</span><span class="">  396: 		: (undef, $raw_tag);
+</span><span class="">  397: 
+</span><span class="">  398: 	# Build a local namespace map inheriting from the parent scope
+</span><span class="">  399: 	my %local_nsmap = (%$nsmap);
+</span><span class="">  400: 
+</span><span class="">  401: 	# Extract xmlns declarations and add them to the local namespace map
+</span><span class="">  402: 	while($attr_string =~ /(\w+)(?::(\w+))?=&quot;([^&quot;]*)&quot;/g) {
+</span><span class="">  403: 		my ($k1, $k2, $v) = ($1, $2, $3);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  404: 		if($k1 eq &#39;xmlns&#39; &amp;&amp; !defined $k2) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  405: 			$local_nsmap{&#39;&#39;} = $v;
+</span><span class="">  406: 		} elsif($k1 eq &#39;xmlns&#39; &amp;&amp; defined $k2) {
+</span><span class="">  407: 			$local_nsmap{$k2} = $v;
+</span><span class="">  408: 		}
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">409 → 423 → 429</span></span>  409: 	}
+</span><span class="">  410: 
+</span><span class="">  411: 	# Normalise whitespace between attributes without touching quoted values;
+</span><span class="">  412: 	# collapse runs of whitespace outside quotes to a single space
+</span><span class="">  413: 	{
+</span><span class="">  414: 		my $tmp   = $attr_string;
+</span><span class="">  415: 		my @parts = $tmp =~ /&quot;[^&quot;]*&quot;|&#39;[^&#39;]*&#39;|[^\s&quot;&#39;&#39;]+/g;
+</span><span class="">  416: 		$attr_string = join(&#39; &#39;, @parts);
+</span><span class="">  417: 	}
+</span><span class="">  418: 
+</span><span class="">  419: 	my %attributes;
+</span><span class="">  420: 
+</span><span class="">  421: 	# Parse name=&quot;value&quot; and name=&#39;value&#39; attribute pairs; /s lets .*? cross newlines
+</span><span class="">  422: 	# inside quoted values; skip xmlns declarations already handled above
+</span><span class="">  423: 	while($attr_string =~ /([A-Za-z_:][-A-Za-z0-9_.:]*)\s*=\s*([&#39;&quot;])(.*?)\2/gs) {
+</span><span class="">  424: 		my ($attr, undef, $v) = ($1, $2, $3);
+</span><span class="">  425: 		next if $attr =~ /^xmlns(?::|$)/;
+</span><span class="">  426: 		$attributes{$attr} = $self-&gt;_decode_entities($v);
+</span><span class="">  427: 	}
+</span><span class="">  428: 
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">429 → 442 → 463</span></span>  429: 	my $node = {
+</span><span class="">  430: 		name       =&gt; $tag,
+</span><span class="">  431: 		ns         =&gt; $ns,
+</span><span class="">  432: 		ns_uri     =&gt; defined $ns ? $local_nsmap{$ns} : undef,
+</span><span class="">  433: 		attributes =&gt; \%attributes,
+</span><span class="">  434: 		children   =&gt; [],
+</span><span class="">  435: 	};
+</span><span class="">  436: 
+</span><span class="">  437: 	# Self-closing tags have no content or children
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  438: 	return $node if $self_close;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  439: 
+</span><span class="">  440: 	# Parse text nodes and child elements interleaved to handle mixed content;
+</span><span class="">  441: 	# a single pre-loop text capture would miss text between sibling elements
+</span><span class="">  442: 	while(1) {
+</span><span class="">  443: 		# Consume any text preceding the next tag (covers mixed content between siblings)
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  444: 		if($$xml_ref =~ s{^([^&lt;]+)}{}s) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  445: 			my $text = $self-&gt;_decode_entities($1);
+</span><span class="">  446: 			$text =~ s/^\s+|\s+$//g;
+</span><span class="">  447: 			# Whitespace-only text nodes are discarded
+</span><span class="">  448: 			push @{ $node-&gt;{children} }, { text =&gt; $text } if $text ne &#39;&#39;;
+</span><span class="">  449: 		}
+</span><span class="">  450: 
+</span><span class="">  451: 		# Stop when the next token is a closing tag, a self-closer, or end of input
+</span><span class="">  452: 		last unless $$xml_ref =~ /^\s*&lt;([^\/&gt;&quot;][^&gt;]*)&gt;/;
+</span><span class="">  453: 
+</span><span class="">  454: 		# Recurse to parse the next child element
+</span><span class="">  455: 		my $child = $self-&gt;_parse_node($xml_ref, \%local_nsmap);
+</span><span class="">  456: 
+</span><span class="">  457: 		# $child should never be undef here since the while lookahead and the
+</span><span class="">  458: 		# inner s/// use equivalent patterns; the guard is retained defensively
+</span><span class="">  459: 		push @{ $node-&gt;{children} }, $child if $child;
+</span><span class="">  460: 	}
+</span><span class="">  461: 
+</span><span class="">  462: 	# Consume the closing tag; flag it if absent or mismatched
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">463 → 463 → 469</span></span>  463: 	unless($$xml_ref =~ s{^\s*&lt;/(?:\w+:)?$tag\s*&gt;}{}s) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  464: 		# Closing-tag prefix is not verified against the opening prefix &acirc;&#128;&#148; intentional
+</span><span class="">  465: 		# given the lightweight scope of this module
+</span><span class="">  466: 		$self-&gt;_handle_error(&quot;Missing or mismatched closing tag for &lt;$tag&gt;&quot;);
+</span><span class="">  467: 	}
+</span><span class="">  468: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  469: 	return Return::Set::set_return($node, { &#39;type&#39; =&gt; &#39;hashref&#39;, &#39;min&#39; =&gt; 1 });
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  470: }
+</span><span class="">  471: 
+</span><span class="">  472: # _decode_entities($text)
+</span><span class="">  473: #
+</span><span class="">  474: # Purpose:
+</span><span class="">  475: #   Decodes XML character and entity references in a string, converting them
+</span><span class="">  476: #   to their literal UTF-8 character equivalents.
+</span><span class="">  477: #
+</span><span class="">  478: # Entry criteria:
+</span><span class="">  479: #   $text - the string to decode; may be undef, in which case undef is returned
+</span><span class="">  480: #
+</span><span class="">  481: # Exit status:
+</span><span class="">  482: #   Returns the decoded string with all recognised entities replaced.
+</span><span class="">  483: #   Returns undef if $text is undef.
+</span><span class="">  484: #
+</span><span class="">  485: # Side effects:
+</span><span class="">  486: #   Calls _handle_error() if an unknown named entity or an unescaped ampersand
+</span><span class="">  487: #   is encountered; depending on the strict/warn_on_error settings this may
+</span><span class="">  488: #   die, warn, or log silently.
+</span><span class="">  489: #
+</span><span class="">  490: # Notes:
+</span><span class="">  491: #   Handles the five predefined XML named entities: &amp;lt; &amp;gt; &amp;amp; &amp;quot; &amp;apos;
+</span><span class="">  492: #   Handles decimal numeric references (&amp;#nnnn;) and hex numeric references
+</span><span class="">  493: #   (&amp;#xhhhh;).  All other named entities are treated as unknown and trigger
+</span><span class="">  494: #   _handle_error().  Unescaped ampersands that survive entity decoding are
+</span><span class="">  495: #   also flagged via _handle_error().
+</span><span class="">  496: sub _decode_entities {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">497 → 503 → 508</span></span>  497: 	my ($self, $text) = @_;
+</span><span class="">  498: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  499: 	return undef unless defined $text;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  500: 
+</span><span class="">  501: 	# Check for unescaped bare ampersands before any decoding, so that
+</span><span class="">  502: 	# legitimately encoded &amp;amp; sequences do not trigger a false positive
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  503: 	if ($text =~ /&amp;(?![a-zA-Z#][^;]*;)/) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  504: 		$self-&gt;_handle_error(&quot;Unescaped ampersand detected: $text&quot;);
+</span><span class="">  505: 	}
+</span><span class="">  506: 
+</span><span class="">  507: 	# Decode the five predefined named entities
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">508 → 519 → 526</span></span>  508: 	$text =~ s/&amp;lt;/&lt;/g;
+</span><span class="">  509: 	$text =~ s/&amp;gt;/&gt;/g;
+</span><span class="">  510: 	$text =~ s/&amp;amp;/&amp;/g;
+</span><span class="">  511: 	$text =~ s/&amp;quot;/&quot;/g;
+</span><span class="">  512: 	$text =~ s/&amp;apos;/&#39;/g;
+</span><span class="">  513: 
+</span><span class="">  514: 	# Decode decimal and hex numeric character references
+</span><span class="">  515: 	$text =~ s/&amp;#(\d+);/chr($1)/eg;
+</span><span class="">  516: 	$text =~ s/&amp;#x([0-9a-fA-F]+);/chr(hex($1))/eg;
+</span><span class="">  517: 
+</span><span class="">  518: 	# Flag any remaining unrecognised named entities
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  519: 	if ($text =~ /&amp;([^;]*);/) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  520: 		my $entity = $1;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  521: 		unless ($entity =~ /^(lt|gt|amp|quot|apos)$/ || $entity =~ /^#(?:x[0-9a-fA-F]+|\d+)$/) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  522: 			$self-&gt;_handle_error(&quot;Unknown or malformed XML entity: &amp;$entity;&quot;);
+</span><span class="">  523: 		}
+</span><span class="">  524: 	}
+</span><span class="">  525: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  526: 	return $text;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  527: }
+</span><span class="">  528: 
+</span><span class="">  529: # _handle_error($message)
+</span><span class="">  530: #
+</span><span class="">  531: # Purpose:
+</span><span class="">  532: #   Centralised error handler for XML parsing failures; routes the error to
+</span><span class="">  533: #   the appropriate output channel based on the object&#39;s configuration.
+</span><span class="">  534: #
+</span><span class="">  535: # Entry criteria:
+</span><span class="">  536: #   $message - a plain-text description of the error; must not be undef
+</span><span class="">  537: #
+</span><span class="">  538: # Exit status:
+</span><span class="">  539: #   Returns self (chainable)
+</span><span class="">  540: #   Dies (via croak) if strict mode is enabled.
+</span><span class="">  541: #   Otherwise returns normally after warning or logging.
+</span><span class="">  542: #
+</span><span class="">  543: # Side effects:
+</span><span class="">  544: #   strict mode enabled    : logs as fatal via logger (if present) then dies
+</span><span class="">  545: #   warn_on_error enabled  : logs as warn via logger (if present) or carps
+</span><span class="">  546: #   neither flag set       : logs as notice via logger (if present) or prints
+</span><span class="">  547: #                            a warning to STDERR
+</span><span class="">  548: #
+</span><span class="">  549: # Notes:
+</span><span class="">  550: #   The emitted message is prefixed with the package name and the string
+</span><span class="">  551: #   &quot;XML Parsing Error:&quot; for consistent identification in logs.
+</span><span class="">  552: #   strict mode implies warn_on_error, enforced at construction time in new().
+</span><span class="">  553: sub _handle_error {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">554 → 558 → 579</span></span>  554: 	my ($self, $message) = @_;
+</span><span class="">  555: 
+</span><span class="">  556: 	my $error_message = __PACKAGE__ . &quot;: XML Parsing Error: $message&quot;;
+</span><span class="">  557: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  558: 	if($self-&gt;{strict}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  559: 		# Throws an error if strict mode is enabled
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  560: 		if($self-&gt;{&#39;logger&#39;}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  561: 			$self-&gt;{&#39;logger&#39;}-&gt;fatal($error_message);
+</span><span class="">  562: 		}
+</span><span class="">  563: 		croak $error_message;
+</span><span class="">  564: 	} elsif ($self-&gt;{warn_on_error}) {
+</span><span class="">  565: 		# Otherwise, just warn
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  566: 		if($self-&gt;{&#39;logger&#39;}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  567: 			$self-&gt;{&#39;logger&#39;}-&gt;warn($error_message);
+</span><span class="">  568: 		} else {
+</span><span class="">  569: 			carp $error_message;
+</span><span class="">  570: 		}
+</span><span class="">  571: 	} else {
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  572: 		if($self-&gt;{&#39;logger&#39;}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  573: 			$self-&gt;{&#39;logger&#39;}-&gt;notice($error_message);
+</span><span class="">  574: 		} else {
+</span><span class="">  575: 			print STDERR &quot;Warning: $error_message\n&quot;;
+</span><span class="">  576: 		}
+</span><span class="">  577: 	}
+</span><span class="">  578: 
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  579: 	return $self;
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
+					<ul>
+				<li><b>BOOL_NEGATE_579_2: Negate boolean return expression</b><br>MEDIUM: Add tests asserting both true and false outcomes
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boolean branch test suggestion
+ok( !func(INPUT), &#39;Verify boolean branch behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>RETURN_UNDEF_579_2: Replace return expression with undef</b><br>LOW: Mutation survived, but impact may be minor
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Return value assertion
+is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
+</pre>
+								</div>
+							</li></ul></details>
+<span class="">  580: }
+</span><span class="">  581: 
+</span><span class="">  582: =head1 AUTHOR
+</span><span class="">  583: 
+</span><span class="">  584: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
+</span><span class="">  585: 
+</span><span class="">  586: =head1 SEE ALSO
+</span><span class="">  587: 
+</span><span class="">  588: =over 4
+</span><span class="">  589: 
+</span><span class="">  590: =item * L&lt;XML::LibXML&gt;
+</span><span class="">  591: 
+</span><span class="">  592: =item * L&lt;XML::Simple&gt;
+</span><span class="">  593: 
+</span><span class="">  594: =back
+</span><span class="">  595: 
+</span><span class="">  596: =head1 SUPPORT
+</span><span class="">  597: 
+</span><span class="">  598: This module is provided as-is without any warranty.
+</span><span class="">  599: 
+</span><span class="">  600: =head1 LICENCE AND COPYRIGHT
+</span><span class="">  601: 
+</span><span class="">  602: Copyright 2025-2026 Nigel Horne.
+</span><span class="">  603: 
+</span><span class="">  604: Usage is subject to GPL2 licence terms.
+</span><span class="">  605: If you use it,
+</span><span class="">  606: please let me know.
+</span><span class="">  607: 
+</span><span class="">  608: =cut
+</span><span class="">  609: 
+</span><span class="">  610: 1;
+</span></pre>
+
+<script>
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+}
+
+(function() {
+    const saved = localStorage.getItem('theme');
+    if(saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+    }
+})();
+
+document.addEventListener("mousemove", function(e) {
+	document.querySelectorAll(".lcsaj-tip-text, .cpd-tip-text").forEach(function(tip) {
+		tip.style.left = (e.clientX + 12) + "px";
+		tip.style.top  = (e.clientY + 12) + "px";
+	});
+});
+</script>
+</body>
+</html>
+	
