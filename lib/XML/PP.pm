@@ -1,5 +1,14 @@
 package XML::PP;
 
+# TODO: let callers tell a failed parse from a good one without strict mode.
+# In the default mode _handle_error() only prints "Warning: ... XML Parsing
+# Error" to STDERR (or carps with warn_on_error), and parse() returns {} for
+# empty input, which is true.  Config::Abstraction therefore cannot decide
+# whether XML::PP read a file, nor report why not, short of making every
+# caller use strict => 1 and wrap the call in eval.  Consider returning undef
+# from parse() on failure and empty input, and keeping the last message for a
+# last_error() accessor.
+
 use strict;
 use warnings;
 
